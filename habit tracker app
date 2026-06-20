@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced Habit Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+font-family:Arial;
+background:#f5f5f5;
+margin:0;
+padding:20px;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:10px;
+box-shadow:0 0 5px rgba(0,0,0,.2);
+}
+
+.dark .card{
+background:#1e1e1e;
+}
+
+input,select,button{
+padding:10px;
+margin:5px;
+}
+
+button{
+cursor:pointer;
+}
+
+.habit{
+border:1px solid #ccc;
+padding:10px;
+margin:10px 0;
+border-radius:8px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Habit Tracker App</h1>
+
+<button onclick="toggleDarkMode()">
+🌙 Dark Mode
+</button>
+
+<div class="card">
+
+<h2>Login/Register Demo</h2>
+
+<input id="username" placeholder="Username">
+
+<button onclick="login()">
+Login
+</button>
+
+<p id="userDisplay"></p>
+
+</div>
+
+<div class="card">
+
+<h2>Add Habit</h2>
+
+<input id="habitName"
+placeholder="Habit Name">
+
+<select id="category">
+<option>Health</option>
+<option>Fitness</option>
+<option>Study</option>
+<option>Work</option>
+</select>
+
+<select id="frequency">
+<option>Daily</option>
+<option>Weekly</option>
+<option>Monthly</option>
+</select>
+
+<select id="stack">
+<option>Morning</option>
+<option>Evening</option>
+</select>
+
+<input id="goal"
+type="number"
+placeholder="Target">
+
+<button onclick="addHabit()">
+Add Habit
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Statistics</h2>
+
+<p>Total Habits:
+<span id="totalHabits">0</span></p>
+
+<p>Total Streak:
+<span id="totalStreak">0</span></p>
+
+</div>
+
+<div id="habitList"></div>
+
+</div>
+
+<script>
+
+let habits=
+JSON.parse(
+localStorage.getItem("habits")
+)||[];
+
+function save(){
+localStorage.setItem(
+"habits",
+JSON.stringify(habits)
+);
+}
+
+function login(){
+
+let user=
+document.getElementById(
+"username"
+).value;
+
+localStorage.setItem(
+"user",
+user
+);
+
+document.getElementById(
+"userDisplay"
+).innerText=
+"Welcome "+user;
+
+}
+
+function toggleDarkMode(){
+document.body.classList.toggle(
+"dark"
+);
+}
+
+function addHabit(){
+
+let habit={
+
+name:
+document.getElementById(
+"habitName"
+).value,
+
+category:
+document.getElementById(
+"category"
+).value,
+
+frequency:
+document.getElementById(
+"frequency"
+).value,
+
+stack:
+document.getElementById(
+"stack"
+).value,
+
+goal:
+document.getElementById(
+"goal"
+).value,
+
+streak:0
+
+};
+
+habits.push(habit);
+
+save();
+
+render();
+
+}
+
+function checkIn(index){
+
+habits[index].streak++;
+
+save();
+
+render();
+
+}
+
+function deleteHabit(index){
+
+habits.splice(index,1);
+
+save();
+
+render();
+
+}
+
+function render(){
+
+let html="";
+
+let totalStreak=0;
+
+habits.forEach((h,i)=>{
+
+totalStreak+=h.streak;
+
+html+=`
+<div class="card habit">
+
+<h3>${h.name}</h3>
+
+<p>Category:
+${h.category}</p>
+
+<p>Frequency:
+${h.frequency}</p>
+
+<p>Routine:
+${h.stack}</p>
+
+<p>Goal:
+${h.goal}</p>
+
+<p>🔥 Streak:
+${h.streak}</p>
+
+<button
+onclick="checkIn(${i})">
+
+Daily Check-In
+
+</button>
+
+<button
+onclick="deleteHabit(${i})">
+
+Delete
+
+</button>
+
+</div>
+`;
+
+});
+
+document.getElementById(
+"habitList"
+).innerHTML=html;
+
+document.getElementById(
+"totalHabits"
+).innerText=
+habits.length;
+
+document.getElementById(
+"totalStreak"
+).innerText=
+totalStreak;
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
